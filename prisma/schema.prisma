@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Brand {
+  id            String     @id @default(cuid())
+  name          String
+  sector        String
+  competitors   String     // JSON array of strings
+  buyerPersonas String     // JSON array of strings
+  createdAt     DateTime   @default(now())
+  analyses      Analysis[]
+}
+
+model Analysis {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id])
+  createdAt DateTime @default(now())
+  results   Result[]
+}
+
+model Query {
+  id           String   @id @default(cuid())
+  text         String
+  category     String   // "descubrimiento" | "comparación" | "validación"
+  buyerPersona String
+  results      Result[]
+}
+
+model Result {
+  id                   String   @id @default(cuid())
+  analysisId           String
+  analysis             Analysis @relation(fields: [analysisId], references: [id])
+  queryId              String
+  query                Query    @relation(fields: [queryId], references: [id])
+  responseText         String
+  brandMentioned       Boolean
+  mentionContext       String?
+  competitorsMentioned String   // JSON array of strings
+  createdAt            DateTime @default(now())
+}
